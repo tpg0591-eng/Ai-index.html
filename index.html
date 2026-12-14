@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KALP AI — 3D एनिमे स्टूडियो</title>
+  <style>
+    :root {
+      --bg-main: #070b14;
+      --bg-card: rgba(16, 23, 41, 0.92);
+      --bg-input: #0c1324;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top right, rgba(168, 85, 247, 0.2), transparent 40%),
+        radial-gradient(circle at center left, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at bottom right, rgba(244, 63, 94, 0.14), transparent 45%),
+        var(--bg-main);
+      color: var(--text-main);
+      padding: 16px 14px 42px;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(14, 165, 233, 0.18));
+      border: 1px solid rgba(167, 139, 250, 0.38);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #e879f9, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .status-pill {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .quick-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .nav-chip {
+      text-decoration: none;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 13px;
+      background: rgba(30, 41, 59, 0.88);
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-chat { border-color: rgba(139, 92, 246, 0.42); }
+    .card-photo { border-color: rgba(236, 72, 153, 0.45); }
+    .card-video { border-color: rgba(14, 165, 233, 0.45); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .card-title { font-size: 1.12rem; font-weight: 700; }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-chat { background: rgba(139, 92, 246, 0.22); color: #ddd6fe; }
+    .badge-photo { background: rgba(236, 72, 153, 0.22); color: #fbcfe8; }
+    .badge-video { background: rgba(14, 165, 233, 0.22); color: #bae6fd; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      margin-bottom: 13px;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 0.85fr;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 8px;
+      margin-bottom: 13px;
+    }
+
+    button {
+      border: none;
+      border-radius: 13px;
+      padding: 11px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-chat { background: linear-gradient(135deg, #7c3aed, #2563eb); }
+    .btn-speak { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-stop { background: linear-gradient(135deg, #e11d48, #f43f5e); }
+    .btn-photo { background: linear-gradient(135deg, #db2777, #9333ea); }
+    .btn-video { background: linear-gradient(135deg, #0284c7, #4f46e5); }
+    .btn-clear { background: linear-gradient(135deg, #334155, #1e293b); }
+
+    .output-wrapper {
+      background: rgba(8, 12, 22, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 13px;
+    }
+
+    .output-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .output-label { font-size: 0.76rem; font-weight: 700; color: #94a3b8; }
+
+    .btn-mini {
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.2);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+    }
+
+    .output-text {
+      font-size: 0.94rem;
+      line-height: 1.58;
+      color: #f1f5f9;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 44px;
+    }
+
+    .photo-box {
+      width: 100%;
+      min-height: 230px;
+      max-height: 350px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #060913;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: auto;
+      max-height: 350px;
+      object-fit: cover;
+      display: block;
+    }
+
+    canvas.media-stage {
+      width: 100%;
+      height: 230px;
+      border-radius: 14px;
+      display: block;
+      background: #060913;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .caption-line {
+      margin-top: 9px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+
+    .footer-credit {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+      padding: 10px;
+    }
+
+    .footer-credit strong { color: #e879f9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div>
+        <div class="brand-title" id="appTitleDisplay">KALP AI</div>
+        <div class="brand-subtitle">बातचीत • 3D एनिमे फ़ोटो • 3D एनिमे वीडियो</div>
+      </div>
+      <div class="status-pill">● ऑनलाइन</div>
+    </header>
+
+    <nav class="quick-nav">
+      <a href="#box-chat" class="nav-chip">💬 बातचीत</a>
+      <a href="#box-photo" class="nav-chip">✨ 3D फ़ोटो</a>
+      <a href="#box-video" class="nav-chip">🎬 3D वीडियो</a>
+    </nav>
+
+    <!-- 1. बातचीत -->
+    <section id="box-chat" class="card card-chat">
+      <div class="card-header">
+        <h2 class="card-title">1. बातचीत</h2>
+        <span class="badge badge-chat">स्मार्ट चैट</span>
+      </div>
+
+      <label for="serviceSelect">इंजन चुनें</label>
+      <select id="serviceSelect">
+        <option value="gemini">मुख्य स्मार्ट इंजन</option>
+        <option value="groq">तेज़ रिस्पॉन्स इंजन</option>
+      </select>
+
+      <label for="chatPrompt">अपना सवाल या बात लिखें</label>
+      <textarea id="chatPrompt" placeholder="जैसे: आपका नाम क्या है? आपको किसने बनाया?"></textarea>
+
+      <div class="btn-row-3">
+        <button id="askBtn" class="btn-chat">💬 बात करें</button>
+        <button id="speakBtn" class="btn-speak">🔊 सुनें</button>
+        <button id="stopBtn" class="btn-stop">⏹ रोकें</button>
+      </div>
+
+      <div class="output-wrapper">
+        <div class="output-top">
+          <span class="output-label">उत्तर</span>
+          <button type="button" class="btn-mini" onclick="copyText('chatOutput', this)">📋 कॉपी</button>
+        </div>
+        <div id="chatOutput" class="output-text">यहाँ आपका जवाब दिखाई देगा...</div>
+      </div>
+    </section>
+
+    <!-- 2. 3D एनिमे फ़ोटो -->
+    <section id="box-photo" class="card card-photo">
+      <div class="card-header">
+        <h2 class="card-title">2. 3D एनिमे फ़ोटो बनाएं</h2>
+        <span class="badge badge-photo">3D फ़ोटो</span>
+      </div>
+
+      <label for="photoInput">कैसी 3D एनिमे फ़ोटो बनानी है?</label>
+      <textarea id="photoInput" placeholder="जैसे: Hanuman ji ki ek tasvir taiyar karo"></textarea>
+
+      <div class="btn-row-2">
+        <button id="genPhotoBtn" class="btn-photo">✨ 3D एनिमे फ़ोटो बनाएं</button>
+        <button type="button" class="btn-clear" onclick="clearPhoto()">🗑 साफ़</button>
+      </div>
+
+      <div class="output-wrapper">
+        <div class="output-top">
+          <span class="output-label">3D एनिमे फ़ोटो प्रीव्यू</span>
+          <span id="photoStatusTag" class="output-label">तैयार</span>
+        </div>
+        <div id="photoStage" class="photo-box">
+          <span style="color:#94a3b8; font-size:0.86rem; padding:16px; text-align:center;">
+            यहाँ आपकी नई 3D तस्वीर दिखेगी (पुराना चेहरा हटा दिया गया है)।
+          </span>
+        </div>
+        <div id="photoCaption" class="caption-line">जो भी बनाना है लिखकर "3D एनिमे फ़ोटो बनाएं" दबाएं।</div>
+      </div>
+    </section>
+
+    <!-- 3. 3D एनिमे वीडियो -->
+    <section id="box-video" class="card card-video">
+      <div class="card-header">
+        <h2 class="card-title">3. 3D एनिमे वीडियो बनाएं</h2>
+        <span class="badge badge-video">मोशन सीन</span>
+      </div>
+
+      <label for="videoInput">कैसा 3D सीन देखना है?</label>
+      <textarea id="videoInput" placeholder="जैसे: चमकते कण और रोशनी का सीन..."></textarea>
+
+      <div class="btn-row-2">
+        <button id="genVideoBtn" class="btn-video">🎬 सीन चलाएं</button>
+        <button id="toggleVideoBtn" class="btn-clear">⏸ रोकें / चलाएं</button>
+      </div>
+
+      <div class="output-wrapper">
+        <div class="output-top">
+          <span class="output-label">सीन प्रीव्यू</span>
+          <span id="videoStateTag" class="output-label">चल रहा है</span>
+        </div>
+        <canvas id="videoCanvas" class="media-stage" width="640" height="360"></canvas>
+        <div id="videoCaption" class="caption-line">यहाँ लाइट/पार्टिकल मोशन सीन चल रहा है।</div>
+      </div>
+    </section>
+
+    <footer class="footer-credit">
+      निर्माता: <strong>अतुल कुमार</strong> • ढिलावली, जिला कासगंज
+    </footer>
+  </div>
+
+  <script>
+    const APP_CONFIG = {
+      appName: "KALP AI",
+      serverUrl: "https://kalp-ai-server.onrender.com",
+      imageEndpointBase: "https://image.pollinations.ai/prompt/"
+    };
+
+    document.title = `${APP_CONFIG.appName} — 3D एनिमे स्टूडियो`;
+    document.getElementById("appTitleDisplay").textContent = APP_CONFIG.appName;
+
+    const askBtn = document.getElementById("askBtn");
+    const speakBtn = document.getElementById("speakBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const serviceSelect = document.getElementById("serviceSelect");
+    const chatPrompt = document.getElementById("chatPrompt");
+    const chatOutput = document.getElementById("chatOutput");
+
+    let isSpeakingActive = false;
+    let availableVoices = [];
+
+    function loadVoices() {
+      if ("speechSynthesis" in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    loadVoices();
+    if ("speechSynthesis" in window && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickNaturalVoice() {
+      if (!availableVoices.length) return null;
+      const hindi = availableVoices.filter((v) => String(v.lang || "").toLowerCase().startsWith("hi"));
+      if (hindi.length) {
+        return hindi.find((v) => /natural|google|neural|lekha|madhur|swara/i.test(v.name || "")) || hindi[0];
+      }
+      return availableVoices.find((v) => String(v.lang || "").toLowerCase().startsWith("en")) || availableVoices[0];
+    }
+
+    function cleanSpeech(text) {
+      return String(text || "").replace(/[*#_`~>|-]+/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function splitChunks(text, maxLen = 150) {
+      const parts = text.match(/[^।.!?;\n]+[।.!?;\n]?/g) || [text];
+      const out = [];
+      let cur = "";
+      for (const p of parts) {
+        const t = p.trim();
+        if (!t) continue;
+        if ((cur + " " + t).trim().length > maxLen) {
+          if (cur.trim()) out.push(cur.trim());
+          cur = t;
+        } else {
+          cur = (cur + " " + t).trim();
+        }
+      }
+      if (cur.trim()) out.push(cur.trim());
+      return out;
+    }
+
+    function stopSpeaking() {
+      isSpeakingActive = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      speakBtn.textContent = "🔊 सुनें";
+    }
+
+    function speakText(raw) {
+      if (!("speechSynthesis" in window)) return;
+      const cleaned = cleanSpeech(raw);
+      if (!cleaned) return;
+      stopSpeaking();
+      loadVoices();
+      const chunks = splitChunks(cleaned, 150);
+      if (!chunks.length) return;
+      isSpeakingActive = true;
+      speakBtn.textContent = "🔉 बोल रहा है...";
+      const voice = pickNaturalVoice();
+      let i = 0;
+
+      function next() {
+        if (!isSpeakingActive || i >= chunks.length) {
+          stopSpeaking();
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(chunks[i]);
+        u.lang = voice?.lang || "hi-IN";
+        if (voice) u.voice = voice;
+        u.rate = 0.96;
+        u.pitch = 1.0;
+        u.onend = () => {
+          i += 1;
+          if (isSpeakingActive) setTimeout(next, 90);
+        };
+        u.onerror = () => {
+          i += 1;
+          if (isSpeakingActive) setTimeout(next, 110);
+        };
+        window.speechSynthesis.speak(u);
+      }
+      next();
+    }
+
+    askBtn.addEventListener("click", async () => {
+      const prompt = chatPrompt.value.trim();
+      if (!prompt) {
+        chatOutput.textContent = "कृपया पहले अपना सवाल लिखें।";
+        return;
+      }
+      stopSpeaking();
+      askBtn.disabled = true;
+      askBtn.textContent = "⏳ सोच रहा है...";
+      chatOutput.textContent = "जवाब आ रहा है...";
+
+      try {
+        const res = await fetch(`${APP_CONFIG.serverUrl}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ service: serviceSelect.value, prompt })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "जवाब नहीं मिल सका।");
+        chatOutput.textContent = data.reply;
+      } catch (err) {
+        chatOutput.textContent = `त्रुटि: ${err.message}`;
+      } finally {
+        askBtn.disabled = false;
+        askBtn.textContent = "💬 बात करें";
+      }
+    });
+
+    speakBtn.addEventListener("click", () => {
+      const t = chatOutput.textContent.trim();
+      if (!t || t.startsWith("यहाँ आपका जवाब")) return;
+      speakText(t);
+    });
+
+    stopBtn.addEventListener("click", stopSpeaking);
+
+    // --- 3D फ़ोटो जनरेशन ---
+    const photoInput = document.getElementById("photoInput");
+    const photoStage = document.getElementById("photoStage");
+    const photoCaption = document.getElementById("photoCaption");
+    const photoStatusTag = document.getElementById("photoStatusTag");
+    const genPhotoBtn = document.getElementById("genPhotoBtn");
+
+    genPhotoBtn.addEventListener("click", () => {
+      const subject = photoInput.value.trim();
+      if (!subject) {
+        photoCaption.textContent = "कृपया पहले लिखें कि किसकी या कैसी 3D फोटो बनानी है।";
+        return;
+      }
+
+      const fullPrompt = `3d anime style render, highly detailed, dramatic lighting, ${subject}`;
+      const imgUrl = `${APP_CONFIG.imageEndpointBase}${encodeURIComponent(fullPrompt)}?nologo=true&seed=${Date.now() % 100000}`;
+
+      genPhotoBtn.disabled = true;
+      photoStatusTag.textContent = "बन रही है...";
+      photoCaption.textContent = `"${subject}" की 3D फोटो लोड हो रही है...`;
+      photoStage.innerHTML = `<span style="color:#94a3b8; font-size:0.86rem; padding:16px;">फोटो तैयार हो रही है...</span>`;
+
+      const img = new Image();
+      img.alt = subject;
+      img.onload = () => {
+        photoStage.innerHTML = "";
+        photoStage.appendChild(img);
+        photoStatusTag.textContent = "तैयार";
+        photoCaption.textContent = `3D एनिमे फ़ोटो तैयार: "${subject}"`;
+        genPhotoBtn.disabled = false;
+      };
+      img.onerror = () => {
+        photoStatusTag.textContent = "लोड नहीं हुई";
+        photoStage.innerHTML = `<span style="color:#fda4af; font-size:0.85rem; padding:16px; text-align:center;">नेटवर्क से यह इमेज लोड नहीं हो सकी।</span>`;
+        photoCaption.textContent = "दोबारा कोशिश करें या किसी और विषय पर देखें।";
+        genPhotoBtn.disabled = false;
+      };
+      img.src = imgUrl;
+    });
+
+    function clearPhoto() {
+      photoInput.value = "";
+      photoStatusTag.textContent = "साफ़";
+      photoStage.innerHTML = `<span style="color:#94a3b8; font-size:0.86rem; padding:16px; text-align:center;">यहाँ आपकी नई 3D तस्वीर दिखेगी।</span>`;
+      photoCaption.textContent = "साफ़ कर दिया गया।";
+    }
+
+    // --- हल्का पार्टिकल मोशन सीन (बिना पुराने कैरेक्टर के) ---
+    const videoCanvas = document.getElementById("videoCanvas");
+    const vCtx = videoCanvas.getContext("2d");
+    const videoInput = document.getElementById("videoInput");
+    const videoCaption = document.getElementById("videoCaption");
+    const videoStateTag = document.getElementById("videoStateTag");
+
+    let vPlaying = true;
+    let vTick = 0;
+
+    function drawLightScene() {
+      if (vPlaying) {
+        vTick += 0.03;
+        const w = videoCanvas.width;
+        const h = videoCanvas.height;
+        const g = vCtx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, "#090d1e");
+        g.addColorStop(1, "#1e1b4b");
+        vCtx.fillStyle = g;
+        vCtx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < 24; i++) {
+          const x = ((i * 67 + vTick * 32) % w);
+          const y = ((i * 43 + Math.sin(vTick + i) * 22 + h) % h);
+          vCtx.fillStyle = i % 2 === 0 ? "rgba(168, 85, 247, 0.65)" : "rgba(56, 189, 248, 0.65)";
+          vCtx.beginPath();
+          vCtx.arc(x, y, (i % 3) + 2, 0, Math.PI * 2);
+          vCtx.fill();
+        }
+      }
+      requestAnimationFrame(drawLightScene);
+    }
+    drawLightScene();
+
+    document.getElementById("genVideoBtn").addEventListener("click", () => {
+      const t = videoInput.value.trim() || "3D सीन";
+      vPlaying = true;
+      videoStateTag.textContent = "चल रहा है";
+      videoCaption.textContent = `सीन चल रहा है: "${t}"`;
+    });
+
+    document.getElementById("toggleVideoBtn").addEventListener("click", () => {
+      vPlaying = !vPlaying;
+      videoStateTag.textContent = vPlaying ? "चल रहा है" : "रुका हुआ";
+    });
+
+    function copyText(elementId, btn) {
+      const text = document.getElementById(elementId).textContent.trim();
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✅ कॉपी हो गया";
+        setTimeout(() => (btn.textContent = old), 1500);
+      });
+    }
+  </script>
+</body>
+</html>
